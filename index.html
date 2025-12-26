@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Explorer - Interactive Worksheet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #667eea;
+            margin: 20px 0 10px 0;
+        }
+
+        .quiz-question {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .options {
+            margin-top: 15px;
+        }
+
+        .option {
+            display: block;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: #e0e0e0;
+            transform: translateX(5px);
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .identity-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .identity-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .identity-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .feedback {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .word {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .word:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .word.selected {
+            background: #4caf50;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .completion-badge {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            margin: 30px 0;
+            display: none;
+        }
+
+        .completion-badge.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reflection-box {
+            background: #fff9e6;
+            border: 2px dashed #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .vocab-term, .vocab-def {
+            background: #f0f0f0;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .vocab-term:hover, .vocab-def:hover {
+            background: #e0e0e0;
+            transform: translateX(3px);
+        }
+
+        .vocab-term.selected {
+            border-color: #667eea;
+            background: #e7f3ff;
+            font-weight: bold;
+        }
+
+        .vocab-def.selected {
+            border-color: #764ba2;
+            background: #f3e6ff;
+            font-weight: bold;
+        }
+
+        .vocab-term.matched, .vocab-def.matched {
+            background: #d4edda;
+            border-color: #28a745;
+            pointer-events: none;
+        }
+
+        .vocab-term.wrong, .vocab-def.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 Identity Explorer</h1>
+            <p class="subtitle">An Interactive Journey into Understanding Identity</p>
+            <p style="color: #999; font-size: 0.9em; margin-top: 10px;">
+                Qualifikationsphase English | Individual and Society
+            </p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar">0%</div>
+        </div>
+
+        <!-- Section 1: Introduction -->
+        <div class="section">
+            <h2>📚 What is Identity?</h2>
+            <div class="info-box">
+                <p><strong>Identity</strong> refers to the qualities, beliefs, personality, looks and expressions that make a person or group. It includes both how we see ourselves and how others see us.</p>
+                <p style="margin-top: 10px;"><em>Think about it:</em> Your identity is like a puzzle made up of many different pieces!</p>
+            </div>
+        </div>
+
+        <!-- Section 2: Identity Dimensions -->
+        <div class="section">
+            <h2>🧩 Your Identity Puzzle</h2>
+            <p>Select the aspects that are important to YOUR identity. Click on each word that applies to you:</p>
+            
+            <div class="word-cloud">
+                <span class="word" onclick="toggleWord(this)">Family</span>
+                <span class="word" onclick="toggleWord(this)">Nationality</span>
+                <span class="word" onclick="toggleWord(this)">Religion</span>
+                <span class="word" onclick="toggleWord(this)">Language</span>
+                <span class="word" onclick="toggleWord(this)">Gender</span>
+                <span class="word" onclick="toggleWord(this)">Hobbies</span>
+                <span class="word" onclick="toggleWord(this)">Music</span>
+                <span class="word" onclick="toggleWord(this)">Sports</span>
+                <span class="word" onclick="toggleWord(this)">Values</span>
+                <span class="word" onclick="toggleWord(this)">Friends</span>
+                <span class="word" onclick="toggleWord(this)">Education</span>
+                <span class="word" onclick="toggleWord(this)">Career Goals</span>
+                <span class="word" onclick="toggleWord(this)">Culture</span>
+                <span class="word" onclick="toggleWord(this)">Experiences</span>
+                <span class="word" onclick="toggleWord(this)">Beliefs</span>
+                <span class="word" onclick="toggleWord(this)">Appearance</span>
+            </div>
+
+            <p style="margin-top: 20px;">
+                <strong>Selected aspects:</strong> <span id="selectedCount">0</span><br>
+                <em>Think: Why are these aspects important to you?</em>
+            </p>
+        </div>
+
+        <!-- Section 3: Quiz -->
+        <div class="section">
+            <h2>🎯 Check Your Understanding</h2>
+            
+            <div class="quiz-question">
+                <h3>Question 1: Identity is...</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q1" value="a">
+                        A) something you are born with and never changes
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="b">
+                        B) something fixed by your nationality
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="c">
+                        C) something that develops and changes over time
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="d">
+                        D) only determined by your appearance
+                    </label>
+                </div>
+                <div id="feedback1" class="feedback"></div>
+            </div>
+
+            <div class="quiz-question">
+                <h3>Question 2: Which statement about identity is TRUE?</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q2" value="a">
+                        A) Everyone from the same country has the same identity
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="b">
+                        B) Your identity is influenced by many factors including culture, experiences, and values
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="c">
+                        C) Identity is not important in modern society
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="d">
+                        D) You should hide parts of your identity to fit in
+                    </label>
+                </div>
+                <div id="feedback2" class="feedback"></div>
+            </div>
+
+            <div class="quiz-question">
+                <h3>Question 3: Cultural marginalization means...</h3>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q3" value="a">
+                        A) being successful in two cultures
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="b">
+                        B) feeling excluded from both your heritage culture and your current culture
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="c">
+                        C) choosing only one cultural identity
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="d">
+                        D) living on the margins of a city
+                    </label>
+                </div>
+                <div id="feedback3" class="feedback"></div>
+            </div>
+
+            <button class="btn" onclick="checkAnswers()">Check My Answers</button>
+        </div>
+
+        <!-- Section 4: Personal Identity Card -->
+        <div class="section">
+            <h2>✍️ Create Your Identity Statement</h2>
+            <div class="identity-card">
+                <h3 style="margin-bottom: 20px;">My Identity</h3>
+                <input type="text" class="identity-input" placeholder="Your Name" id="name">
+                <input type="text" class="identity-input" placeholder="Three words that describe you" id="keywords">
+                <textarea class="identity-input" placeholder="Write 3-5 sentences about what makes you unique. What experiences have shaped who you are? What values are important to you?" id="statement"></textarea>
+                <button class="btn" onclick="saveIdentity()" style="background: white; color: #667eea;">Save My Identity</button>
+            </div>
+            <div id="saved-message" class="feedback" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- Section 5: Vocabulary Builder -->
+        <div class="section">
+            <h2>📖 Identity Vocabulary Builder</h2>
+            <p>Click on a word, then click on its matching definition!</p>
+            
+            <div style="background: white; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="color: #667eea;">Terms:</h4>
+                        <div style="margin-top: 10px;" id="terms">
+                            <div class="vocab-term" data-id="heritage" onclick="selectTerm(this)">Heritage</div>
+                            <div class="vocab-term" data-id="diversity" onclick="selectTerm(this)">Diversity</div>
+                            <div class="vocab-term" data-id="stereotype" onclick="selectTerm(this)">Stereotype</div>
+                            <div class="vocab-term" data-id="belonging" onclick="selectTerm(this)">Belonging</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="color: #764ba2;">Definitions:</h4>
+                        <div style="margin-top: 10px;" id="definitions">
+                            <div class="vocab-def" data-id="belonging" onclick="selectDefinition(this)">A feeling of being accepted and included</div>
+                            <div class="vocab-def" data-id="stereotype" onclick="selectDefinition(this)">A fixed, oversimplified idea about a group</div>
+                            <div class="vocab-def" data-id="diversity" onclick="selectDefinition(this)">The variety of different types of things or people</div>
+                            <div class="vocab-def" data-id="heritage" onclick="selectDefinition(this)">Cultural traditions passed down through generations</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="vocab-feedback" class="feedback" style="margin-top: 20px;"></div>
+                <button class="btn" onclick="checkVocabMatches()" style="margin-top: 15px;">Check My Matches</button>
+                <button class="btn" onclick="showVocabAnswers()" style="margin-top: 15px; background: #6c757d;">Show Answers</button>
+            </div>
+        </div>
+
+        <!-- Section 6: Reflection -->
+        <div class="section">
+            <h2>🤔 Critical Thinking: Reflection Questions</h2>
+            <div class="reflection-box">
+                <h3 style="color: #f57c00;">Think and Discuss:</h3>
+                <ol style="margin-left: 20px; margin-top: 15px;">
+                    <li style="margin: 10px 0;">How might your identity be different if you had grown up in another country?</li>
+                    <li style="margin: 10px 0;">Can people have multiple identities? Give examples.</li>
+                    <li style="margin: 10px 0;">How does social media influence how young people see their identity?</li>
+                    <li style="margin: 10px 0;">What role do stereotypes play in shaping identity?</li>
+                    <li style="margin: 10px 0;">Is it important to understand your cultural heritage? Why or why not?</li>
+                </ol>
+                <textarea class="identity-input" placeholder="Write your thoughts here..." style="margin-top: 20px;" id="reflection"></textarea>
+            </div>
+        </div>
+
+        <!-- Completion Badge -->
+        <div class="completion-badge" id="completionBadge">
+            <h2>🏆 Congratulations!</h2>
+            <p>You've completed the Identity Explorer worksheet!</p>
+            <p style="margin-top: 15px;">Continue exploring: What new questions do you have about identity?</p>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 40px; padding: 20px; border-top: 2px solid #eee;">
+            <button class="btn" onclick="window.print()">🖨️ Print Worksheet</button>
+            <button class="btn" onclick="resetWorksheet()">🔄 Start Over</button>
+            <p style="margin-top: 20px; color: #999; font-size: 0.9em;">
+                Created for Qualifikationsphase English | Theme: Individual and Society - Identity
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let selectedWords = 0;
+        let completedSections = 0;
+        let selectedTerm = null;
+        let selectedDef = null;
+        let vocabMatches = [];
+
+        function toggleWord(element) {
+            element.classList.toggle('selected');
+            selectedWords = document.querySelectorAll('.word.selected').length;
+            document.getElementById('selectedCount').textContent = selectedWords;
+            
+            if (selectedWords > 0 && completedSections < 1) {
+                completedSections = 1;
+                updateProgress();
+            }
+        }
+
+        function selectTerm(element) {
+            // Don't allow selecting already matched items
+            if (element.classList.contains('matched')) return;
+            
+            // Deselect previous term
+            if (selectedTerm) {
+                selectedTerm.classList.remove('selected');
+            }
+            
+            // Select new term
+            selectedTerm = element;
+            element.classList.add('selected');
+            
+            // If both term and definition are selected, create match
+            if (selectedTerm && selectedDef) {
+                createMatch();
+            }
+        }
+
+        function selectDefinition(element) {
+            // Don't allow selecting already matched items
+            if (element.classList.contains('matched')) return;
+            
+            // Deselect previous definition
+            if (selectedDef) {
+                selectedDef.classList.remove('selected');
+            }
+            
+            // Select new definition
+            selectedDef = element;
+            element.classList.add('selected');
+            
+            // If both term and definition are selected, create match
+            if (selectedTerm && selectedDef) {
+                createMatch();
+            }
+        }
+
+        function createMatch() {
+            const termId = selectedTerm.dataset.id;
+            const defId = selectedDef.dataset.id;
+            
+            // Store the match
+            vocabMatches.push({
+                term: termId,
+                definition: defId,
+                termElement: selectedTerm,
+                defElement: selectedDef
+            });
+            
+            // Mark as matched visually
+            selectedTerm.classList.remove('selected');
+            selectedTerm.classList.add('matched');
+            selectedDef.classList.remove('selected');
+            selectedDef.classList.add('matched');
+            
+            // Clear selections
+            selectedTerm = null;
+            selectedDef = null;
+            
+            // Check if all matches are done
+            if (vocabMatches.length === 4) {
+                document.getElementById('vocab-feedback').innerHTML = 
+                    '<p style="color: #666;">✓ All matches completed! Click "Check My Matches" to see if you got them right.</p>';
+                document.getElementById('vocab-feedback').style.display = 'block';
+            }
+        }
+
+        function checkVocabMatches() {
+            if (vocabMatches.length < 4) {
+                const feedback = document.getElementById('vocab-feedback');
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `You've only matched ${vocabMatches.length} out of 4. Please complete all matches!`;
+                return;
+            }
+            
+            let correct = 0;
+            vocabMatches.forEach(match => {
+                if (match.term === match.definition) {
+                    correct++;
+                    // Keep green for correct
+                } else {
+                    // Mark as wrong
+                    match.termElement.classList.remove('matched');
+                    match.termElement.classList.add('wrong');
+                    match.defElement.classList.remove('matched');
+                    match.defElement.classList.add('wrong');
+                }
+            });
+            
+            const feedback = document.getElementById('vocab-feedback');
+            if (correct === 4) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '🎉 Perfect! All matches are correct!';
+                
+                if (completedSections < 4) {
+                    completedSections = 4;
+                    updateProgress();
+                }
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `You got ${correct} out of 4 correct. The incorrect matches are highlighted in red. Try again!`;
+                
+                // Allow re-matching of wrong items
+                setTimeout(() => {
+                    vocabMatches = vocabMatches.filter(match => {
+                        if (match.term !== match.definition) {
+                            match.termElement.classList.remove('wrong', 'matched');
+                            match.defElement.classList.remove('wrong', 'matched');
+                            return false;
+                        }
+                        return true;
+                    });
+                }, 2000);
+            }
+        }
+
+        function showVocabAnswers() {
+            const answers = {
+                heritage: 'Cultural traditions passed down through generations',
+                diversity: 'The variety of different types of things or people',
+                stereotype: 'A fixed, oversimplified idea about a group',
+                belonging: 'A feeling of being accepted and included'
+            };
+            
+            let answerText = '<strong>Correct Matches:</strong><br>';
+            for (let term in answers) {
+                answerText += `• ${term.charAt(0).toUpperCase() + term.slice(1)} = ${answers[term]}<br>`;
+            }
+            
+            const feedback = document.getElementById('vocab-feedback');
+            feedback.className = 'feedback';
+            feedback.style.background = '#e7f3ff';
+            feedback.style.border = '2px solid #2196F3';
+            feedback.style.display = 'block';
+            feedback.innerHTML = answerText;
+        }
+
+        function checkAnswers() {
+            const answers = {
+                q1: 'c',
+                q2: 'b',
+                q3: 'b'
+            };
+
+            let correct = 0;
+            for (let q in answers) {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                const feedback = document.getElementById(`feedback${q.slice(1)}`);
+                
+                if (selected && selected.value === answers[q]) {
+                    feedback.className = 'feedback correct';
+                    feedback.textContent = '✓ Correct! Well done!';
+                    correct++;
+                } else if (selected) {
+                    feedback.className = 'feedback incorrect';
+                    feedback.textContent = '✗ Not quite. Try again!';
+                } else {
+                    feedback.className = 'feedback incorrect';
+                    feedback.textContent = 'Please select an answer.';
+                }
+            }
+
+            if (correct === 3 && completedSections < 2) {
+                completedSections = 2;
+                updateProgress();
+            }
+        }
+
+        function saveIdentity() {
+            const name = document.getElementById('name').value;
+            const keywords = document.getElementById('keywords').value;
+            const statement = document.getElementById('statement').value;
+            const message = document.getElementById('saved-message');
+
+            if (name && keywords && statement) {
+                message.className = 'feedback correct';
+                message.textContent = `✓ Great work, ${name}! Your identity statement has been saved. Remember: your identity continues to grow and change!`;
+                
+                if (completedSections < 3) {
+                    completedSections = 3;
+                    updateProgress();
+                }
+            } else {
+                message.className = 'feedback incorrect';
+                message.textContent = 'Please fill in all fields!';
+            }
+        }
+
+        function updateProgress() {
+            const percentage = (completedSections / 4) * 100; // Changed from 3 to 4 sections
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = Math.round(percentage) + '%';
+
+            if (percentage === 100) {
+                document.getElementById('completionBadge').classList.add('show');
+            }
+        }
+
+        function resetWorksheet() {
+            if (confirm('Are you sure you want to start over? All your progress will be lost.')) {
+                location.reload();
+            }
+        }
+
+        // Add event listeners to radio buttons
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Clear feedback when selecting new answer
+                const questionNum = this.name.slice(1);
+                document.getElementById(`feedback${questionNum}`).className = 'feedback';
+            });
+        });
+    </script>
+</body>
+</html>
